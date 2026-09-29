@@ -39,7 +39,7 @@
  * 1. INCLUDE THE SCRIPT
  * ---------------------
  * Add this to your <head> or <body>:
- * <script src="https://api.mahdiyasser.site/gallery/v2/gallery.js"></script>
+ * <script src="https://api.mahdiyasser.com/gallery/v2/gallery.js"></script>
  *
  * 2. BASIC USAGE (Auto Theme)
  * ----------------------------
@@ -82,7 +82,7 @@
  * 7. WITH VETROM PLAYER
  * ----------------------
  * Include player.js first:
- * <script src="https://api.mahdiyasser.site/player/v2/player.js"></script>
+ * <script src="https://api.mahdiyasser.com/player/v2/player.js"></script>
  * 
  * <div class="vetrom-gallery-auto-purple" id="gallery-player">
  *     <img src="image.jpg">

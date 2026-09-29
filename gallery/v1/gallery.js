@@ -5,7 +5,7 @@
  * --- HOW TO USE ---
  *
  * * Before anything, you must include the script file:
- * <script src="https://api.mahdiyasser.site/gallery/v1/gallery.js"></script>
+ * <script src="https://api.mahdiyasser.com/gallery/v1/gallery.js"></script>
  *
  * 1. Standard Use (Basic Image/Video Gallery)
  * ------------------------------------------
@@ -25,7 +25,7 @@
  *
  * * EXAMPLE 2 Using Vetrom Media Player For The Video:
  * * NOTE: ADD THIS LINE IN THE <head> OR <body>
- * * <script src="https://api.mahdiyasser.site/player/v1/player.js"></script>
+ * * <script src="https://api.mahdiyasser.com/player/v1/player.js"></script>
  *
  * <div class="vetrom-gallery">
  * <img src="photo1.jpg" alt="First slide">

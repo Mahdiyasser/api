@@ -5,7 +5,7 @@
  * --- HOW TO USE ---
  * 
  * Before anything you must add this 
- * <script src="https://api.mahdiyasser.site/player/v2/player.js"></script>
+ * <script src="https://api.mahdiyasser.com/player/v2/player.js"></script>
  * to your head or body so the api get called
  *
  * 1. Basic Use
@@ -59,7 +59,7 @@
  * <video class="vetrom-media-secure-dark-red" src="video.mp4"></video>
  *
  * This displays "VetroM Player V2" with a clickable link to:
- * https://api.mahdiyasser.site/player/v2/
+ * https://api.mahdiyasser.com/player/v2/
  *
  * ---
  *
@@ -1283,8 +1283,8 @@
       const badge = document.createElement('div');
       badge.className = 'vetrom-secure-badge';
       badge.innerHTML = `
-        <img src="https://vetrom.mahdiyasser.site/favicon.png" alt="VetroM">
-        <a href="https://api.mahdiyasser.site/player/v2/" target="_blank">VetroM Player V2</a>
+        <img src="https://vetrom.mahdiyasser.com/favicon.png" alt="VetroM">
+        <a href="https://api.mahdiyasser.com/player/v2/" target="_blank">VetroM Player V2</a>
       `;
       document.body.appendChild(badge);
       this.secureBadge = badge;

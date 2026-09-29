@@ -4,7 +4,7 @@
  *
  * --- 🚀 INSTALLATION ---
  * Add this script to your <head> or <body>. It self-initializes immediately.
- * <script src="https://api.mahdiyasser.site/code/v1/code.js"></script>
+ * <script src="https://api.mahdiyasser.com/code/v1/code.js"></script>
  *
  * --- 📖 HOW TO USE ---
  *

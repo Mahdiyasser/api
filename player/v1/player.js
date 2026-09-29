@@ -5,7 +5,7 @@
  * --- HOW TO USE ---
  * 
  * Before anything you must add this 
- * <script src="https://api.mahdiyasser.site/player/v1/player.js"></script>
+ * <script src="https://api.mahdiyasser.com/player/v1/player.js"></script>
  * to your head or body so the api get called
  *
  * 1. Standard Use (Basic Player)
