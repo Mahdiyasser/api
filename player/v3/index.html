@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1340, user-scalable=no">
+    <title>Vetrom Player V3 Documentation & Usage Guide</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+    <script src="player.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root { color-scheme: light; --bg: #fff; --soft: #f6f7f8; --line: #e1e4e8; --text: #1c1f23; --muted: #626a73; --accent: #1f5fbf; --tint: #eaf1fb; }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb { border-radius: 99px; background: #c4c9cf; }
+        ::-webkit-scrollbar-thumb:hover { background: #9aa1a9; }
+        @supports not selector(::-webkit-scrollbar) {
+            * { scrollbar-width: thin; scrollbar-color: #c4c9cf transparent; }
+        }
+        body { margin: 0; padding: 20px; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); }
+        .container { width: 1300px; margin: auto; }
+        .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 24px; }
+        h1 { text-align: center; line-height: 1.2; font-size: 3rem; }
+        h1 span { color: var(--accent); }
+        h2 { margin-top: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); text-decoration: none; }
+        code { font: .88em Consolas, monospace; color: var(--accent); }
+        pre { margin: 16px 0; padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); position: relative; }
+        pre code { display: block; max-height: var(--code-max, 320px); overflow: auto; color: var(--text); }
+        pre button { position: absolute; top: 10px; right: 10px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); cursor: pointer; }
+        .note, .warning, .example, .card { padding: 20px; border: 1px solid var(--line); border-radius: 8px; }
+        .note, .warning, .example { margin: 20px 0; }
+        .note { border-left: 4px solid var(--accent); }
+        .warning { border-left: 4px solid #b7791f; }
+        .toc { position: sticky; top: 12px; height: calc(100vh - 24px); overflow: auto; padding: 16px; font-size: 1.15rem; border-right: 1px solid var(--line); }
+        .toc h3 { margin: 0 0 12px; }
+        .toc ol { margin: 0; padding: 0; list-style: none; counter-reset: item; }
+        .toc li { counter-increment: item; }
+        .toc a { display: block; padding: .6em .65em; border-radius: 6px; color: var(--text); }
+        .toc a::before { content: counter(item) '. '; }
+        .toc a[aria-current] { background: var(--tint); color: var(--accent); }
+        #api-buttons button, #steps button, #builder button, #nav button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .9rem; cursor: pointer; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .card h3 { margin: 0 0 6px; }
+        .card p { margin: 0; color: var(--muted); }
+        .demos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        #api-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        #api-log { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: center; }
+        #api-log span { padding: 2px 10px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: .85rem; }
+        #api-log span.fired { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+        .studio { display: flex; flex-direction: column; scroll-margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; }
+        .studio:not(:has(.choices)) { height: calc(100vh - 24px); min-height: 520px; }
+        #steps { display: flex; margin: 0; padding: 12px; list-style: none; background: var(--soft); border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; }
+        #steps li { flex: 1; }
+        #steps button { width: 100%; white-space: nowrap; border-color: transparent; background: none; }
+        #steps button span, #steps button i { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 0 6px 0 0; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); font-size: .8rem; }
+        #steps button[aria-current] { color: var(--accent); font-weight: 700; }
+        #steps button[aria-current] span { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+        .work { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); flex: 1; min-height: 0; gap: 24px; padding: 20px; }
+        .work:not(.end) { grid-template-rows: minmax(0, 1fr); }
+        .work.end { grid-template-rows: auto minmax(0, 1fr); }
+        .work.end .stage { display: contents; }
+        .work.end #builder { grid-area: 1 / 1; }
+        .work.end pre { grid-area: 2 / 1; }
+        .work.end #builder-player { grid-area: 1 / 2 / 3; }
+        .work.end #builder-log { grid-area: 2 / 2; align-self: end; }
+        #nav { display: flex; justify-content: space-between; padding: 16px 24px; border-top: 1px solid var(--line); }
+        #nav button.primary { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+        .stage { display: flex; flex-direction: column; min-height: 0; padding: 0 20px; overflow: hidden auto; }
+        .stage pre { --code-max: none; display: flex; flex: 1; flex-direction: column; min-height: 160px; }
+        .stage pre code { flex: 1; min-height: 0; }
+        #builder { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+        #builder h3 { margin: 0; }
+        #builder p { margin: 0 0 16px; color: var(--muted); }
+        #builder i, #nav i { margin-inline: 4px; }
+        #builder-log { display: block; min-height: 1.6em; color: var(--muted); }
+        .fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .field:not(.list, .order, .wide, .key) { flex: 1 1 calc(50% - 6px); }
+        .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: .9rem; }
+        .field.list, .field.order, .field.wide { flex: 1 1 100%; }
+        .field.key { flex: 0 0 30%; }
+        .field.list { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+        .field.bool { flex-direction: row; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; }
+        .field.changed > span, .field.changed > .head > span { color: var(--accent); font-weight: 700; }
+        .studio [hidden], #nav[hidden] { display: none; }
+        #builder input, #builder select, #builder textarea { width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+        #builder textarea { min-height: 70px; resize: vertical; font-family: Consolas, monospace; }
+        #builder input[type=checkbox] { width: 20px; min-height: 20px; accent-color: var(--accent); }
+        #builder input[type=color] { padding: 4px; }
+        .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .item { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
+        .item > .head { margin-bottom: 8px; }
+        .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        #builder .choice { padding: 40px 12px; }
+        .choice i { display: block; margin-bottom: 8px; font-size: 1.6rem; color: var(--accent); }
+        .choice small { display: block; color: var(--muted); }
+        #builder .choice[aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
+        .row { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--line); border-radius: 6px; }
+        .row span { flex: 1; }
+        #builder .row button { padding: 2px 8px; }
+        #builder .row button:disabled { opacity: .3; cursor: default; }
+        .table { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th:first-child { width: 30%; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        th { background: var(--soft); }
+        footer { margin-top: 48px; padding: 24px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Vetrom Player <span>V3</span></h1>
+    <p style="text-align:center">One file, no dependencies, and everything about it is yours to change.</p>
+
+    <div class="layout">
+        <nav class="toc">
+            <h3>Table of contents</h3>
+            <ol>
+                <li><a href="#basic">Basic usage</a></li>
+                <li><a href="#themes">Theming</a></li>
+                <li><a href="#timeline">Chapters, markers, skips</a></li>
+                <li><a href="#quality">Quality and HLS</a></li>
+                <li><a href="#subtitles">Subtitles</a></li>
+                <li><a href="#playlist">Playlists</a></li>
+                <li><a href="#controls">Controls and settings</a></li>
+                <li><a href="#extend">Buttons, labels, plugins</a></li>
+                <li><a href="#keys">Shortcuts and gestures</a></li>
+                <li><a href="#options">All options</a></li>
+                <li><a href="#api">Methods and events</a></li>
+                <li><a href="#build">Player builder</a></li>
+            </ol>
+        </nav>
+        <main>
+            <section id="basic" hidden>
+            <div class="note">
+                <strong>Required setup:</strong> add this script to your page before you create a player.
+                <pre><code>&lt;script src="https://api.mahdiyasser.com/player/v3/player.js"&gt;&lt;/script&gt;</code></pre>
+            </div>
+            <div class="warning"><strong>Coming from V1 or V2?</strong> V3 does not use class names. You give it an empty element and create the player with <code>new VPlayer()</code>.</div>
+
+            <div class="grid">
+                <div class="card"><h3>Playback</h3><p>Playlists, quality sources, HLS, speed, resume, A-B repeat and a sleep timer.</p></div>
+                <div class="card"><h3>Timeline</h3><p>Hover previews, chapters, markers and skip buttons.</p></div>
+                <div class="card"><h3>Viewing</h3><p>Theater, fullscreen, picture in picture, mini player, ambient glow and picture filters.</p></div>
+                <div class="card"><h3>Control</h3><p>Keyboard shortcuts, touch gestures, captions, custom buttons and plugins.</p></div>
+            </div>
+
+            <h2>1. Basic usage</h2>
+            <p>Every code block under a demo is the exact code running it.</p>
+            <div class="example">
+                <pre><code>&lt;div id="basic-player"&gt;&lt;/div&gt;</code></pre>
+                <div id="basic-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#basic-player', {
+    src: 'https://vjs.zencdn.net/v/oceans.mp4',
+    poster: 'https://vjs.zencdn.net/v/oceans.png',
+    title: 'Oceans'
+});
+                </script>
+            </div>
+            </section>
+            <section id="themes" hidden>
+            <h2>2. Theming</h2>
+            <p>Pass any of these in <code>theme</code>. Values are plain CSS.</p>
+            <div class="table"><table>
+                <tr><th>Name</th><th>What it changes</th></tr>
+                <tr><td><code>accent</code></td><td>Main color</td></tr>
+                <tr><td><code>accent2</code></td><td>Second color</td></tr>
+                <tr><td><code>text</code></td><td>Text color</td></tr>
+                <tr><td><code>panel</code></td><td>Menu background</td></tr>
+                <tr><td><code>radius</code></td><td>Corner radius</td></tr>
+                <tr><td><code>font</code></td><td>Font</td></tr>
+                <tr><td><code>button</code></td><td>Button size</td></tr>
+            </table></div>
+            <div class="example">
+                <div class="demos"><div id="theme-red"></div><div id="theme-gold"></div></div>
+                <script type="text/plain" data-show>
+new VPlayer('#theme-red', {
+    src: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
+    poster: 'https://media.w3.org/2010/05/sintel/poster.png',
+    theme: { accent: '#ff3b3b', accent2: '#ff9f43', text: '#ffe9e9', radius: '4px', button: '44px' }
+});
+
+new VPlayer('#theme-gold', {
+    src: 'https://vjs.zencdn.net/v/oceans.mp4',
+    poster: 'https://vjs.zencdn.net/v/oceans.png',
+    theme: { accent: '#ffc83d', accent2: '#fff1a8', panel: 'rgba(40,30,5,.9)', radius: '28px', font: 'Georgia, serif' }
+});
+                </script>
+            </div>
+            </section>
+            <section id="timeline" hidden>
+            <h2>3. Chapters, markers and skips</h2>
+            <p>All times are in seconds. Chapters split the timeline, markers highlight a moment, and skips show a button between <code>start</code> and <code>end</code>.</p>
+            <div class="example">
+                <div id="timeline-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#timeline-player', {
+    src: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
+    poster: 'https://media.w3.org/2010/05/sintel/poster.png',
+    chapters: [{ time: 0, title: 'Opening' }, { time: 15, title: 'Journey' }, { time: 35, title: 'Finale' }],
+    markers: [{ time: 26, label: 'Highlight', color: '#22d3ee' }],
+    skips: [{ start: 2, end: 12, label: 'Skip intro' }]
+});
+                </script>
+            </div>
+
+            <p>A <code>sprite</code> is one image holding all the hover thumbnails.</p>
+            <div class="example">
+                <div id="sprite-player"></div>
+                <script type="text/plain" data-show>
+const tiles = Array.from({ length: 11 }, (_, i) => `<rect x="${i * 160}" width="160" height="90" fill="hsl(${i * 33},60%,35%)"/><text x="${i * 160 + 80}" y="55" font-size="28" fill="#fff" text-anchor="middle">${i * 5}s</text>`).join('');
+new VPlayer('#sprite-player', {
+    src: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
+    poster: 'https://media.w3.org/2010/05/sintel/poster.png',
+    sprite: { url: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="90">${tiles}</svg>`), width: 160, height: 90, columns: 11, interval: 5 }
+});
+                </script>
+            </div>
+            </section>
+            <section id="quality" hidden>
+            <h2>4. Quality sources and HLS</h2>
+            <p>The first entry in <code>sources</code> plays first. Switching keeps your place.</p>
+            <div class="example">
+                <div id="quality-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#quality-player', {
+    poster: 'https://vjs.zencdn.net/v/oceans.png',
+    sources: [
+        { label: '720p', src: 'https://vjs.zencdn.net/v/oceans.mp4' },
+        { label: '480p', src: 'https://vjs.zencdn.net/v/oceans.mp4' }
+    ]
+});
+                </script>
+            </div>
+            <p>For <code>.m3u8</code> streams, load <a href="https://github.com/video-dev/hls.js">hls.js</a> first. Quality levels and audio tracks then appear in settings. Hover previews on HLS need a <code>sprite</code> image.</p>
+            <div class="example">
+                <div id="hls-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#hls-player', {
+    src: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    title: 'HLS with quality levels and volume boost',
+    type: 'application/x-mpegURL',
+    crossOrigin: 'anonymous',
+    Hls: window.Hls,
+    hlsConfig: { maxBufferLength: 30 },
+    boost: true,
+    ambient: true
+});
+                </script>
+            </div>
+            </section>
+            <section id="subtitles" hidden>
+            <h2>5. Subtitles</h2>
+            <p>Give WebVTT files in <code>tracks</code>. <code>default: true</code> turns one on. Viewers change language and text size in settings.</p>
+            <div class="example">
+                <div id="subtitle-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#subtitle-player', {
+    src: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
+    poster: 'https://media.w3.org/2010/05/sintel/poster.png',
+    tracks: [
+        { src: '../v2/subs_en.vtt', label: 'English', srclang: 'en', kind: 'captions', default: true },
+        { src: '../v2/subs_es.vtt', label: 'Español', srclang: 'es' }
+    ]
+});
+                </script>
+            </div>
+            <div class="warning">Subtitle files load over a web server, not from <code>file://</code>. Files on another domain need <code>crossOrigin: 'anonymous'</code> and CORS headers.</div>
+            </section>
+            <section id="playlist" hidden>
+            <h2>6. Playlists</h2>
+            <p>Each playlist item takes its own settings:</p>
+            <div class="table"><table>
+                <tr><th>Field</th><th>What it holds</th></tr>
+                <tr><td><code>src</code>, <code>type</code></td><td>The video link and its type</td></tr>
+                <tr><td><code>title</code>, <code>poster</code></td><td>The name and image. The poster is also the thumbnail in the playlist menu</td></tr>
+                <tr><td><code>sources</code>, <code>tracks</code></td><td>Quality sources and subtitles</td></tr>
+                <tr><td><code>chapters</code>, <code>markers</code>, <code>skips</code></td><td>Points and buttons on the timeline</td></tr>
+                <tr><td><code>sprite</code></td><td>Thumbnail sheet for hover previews</td></tr>
+                <tr><td><code>startTime</code></td><td>Start position in seconds</td></tr>
+            </table></div>
+            <p><code>autoNext</code> is the countdown in seconds before the next video, or <code>false</code> to stop after each one.</p>
+            <div class="example">
+                <div class="demos"><div id="list-player"></div><div id="manual-player"></div></div>
+                <script type="text/plain" data-show>
+const playlist = [
+    {
+        title: 'Sintel',
+        poster: 'https://media.w3.org/2010/05/sintel/poster.png',
+        sources: [
+            { label: 'MP4', src: 'https://media.w3.org/2010/05/sintel/trailer.mp4', type: 'video/mp4' },
+            { label: 'WebM', src: 'https://media.w3.org/2010/05/sintel/trailer.webm', type: 'video/webm' }
+        ],
+        startTime: 3,
+        tracks: [{ src: '../v2/subs_en.vtt', label: 'English', srclang: 'en' }],
+        chapters: [{ time: 0, title: 'Opening' }, { time: 20, title: 'Journey' }],
+        markers: [{ time: 30, label: 'Highlight' }],
+        skips: [{ start: 3, end: 10, label: 'Skip intro' }]
+    },
+    { src: 'https://vjs.zencdn.net/v/oceans.mp4', type: 'video/mp4', title: 'Oceans', poster: 'https://vjs.zencdn.net/v/oceans.png' }
+];
+new VPlayer('#list-player', { autoNext: 3, playlist });
+new VPlayer('#manual-player', { autoNext: false, resume: false, playlist });
+                </script>
+            </div>
+            </section>
+            <section id="controls" hidden>
+            <h2>7. Controls and settings menu</h2>
+            <p>The arrays <code>controls</code> and <code>settings</code> set what shows and in which order. The settings menu groups them into sub menus: Playback, Quality &amp; sound, Subtitles and Picture.</p>
+            <h3>Controls</h3>
+            <div class="table"><table>
+                <tr><th>Name</th><th>What it is</th></tr>
+                <tr><td><code>prev</code></td><td>Previous video</td></tr>
+                <tr><td><code>back</code></td><td>Rewind</td></tr>
+                <tr><td><code>play</code></td><td>Play and pause</td></tr>
+                <tr><td><code>forward</code></td><td>Skip forward</td></tr>
+                <tr><td><code>next</code></td><td>Next video</td></tr>
+                <tr><td><code>volume</code></td><td>Mute button and volume slider</td></tr>
+                <tr><td><code>time</code></td><td>Current time and length</td></tr>
+                <tr><td><code>spacer</code></td><td>Pushes the following items to the right</td></tr>
+                <tr><td><code>captions</code></td><td>Subtitles on and off</td></tr>
+                <tr><td><code>settings</code></td><td>Settings menu</td></tr>
+                <tr><td><code>playlist</code></td><td>Playlist menu</td></tr>
+                <tr><td><code>screenshot</code></td><td>Saves the current frame</td></tr>
+                <tr><td><code>download</code></td><td>Downloads the video</td></tr>
+                <tr><td><code>airplay</code></td><td>AirPlay</td></tr>
+                <tr><td><code>pip</code></td><td>Picture in picture</td></tr>
+                <tr><td><code>theater</code></td><td>Theater mode</td></tr>
+                <tr><td><code>fullscreen</code></td><td>Fullscreen</td></tr>
+            </table></div>
+            <h3>Settings</h3>
+            <div class="table"><table>
+                <tr><th>Name</th><th>Menu</th><th>What it changes</th></tr>
+                <tr><td><code>speed</code></td><td>Playback</td><td>Playback speed</td></tr>
+                <tr><td><code>loop</code></td><td>Playback</td><td>Repeats the video</td></tr>
+                <tr><td><code>ab</code></td><td>Playback</td><td>Repeats the part between two points</td></tr>
+                <tr><td><code>sleep</code></td><td>Playback</td><td>Pauses after a set time</td></tr>
+                <tr><td><code>stats</code></td><td>Playback</td><td>Shows live video stats</td></tr>
+                <tr><td><code>quality</code></td><td>Quality &amp; sound</td><td>Video quality</td></tr>
+                <tr><td><code>audio</code></td><td>Quality &amp; sound</td><td>Audio track of HLS streams</td></tr>
+                <tr><td><code>boost</code></td><td>Quality &amp; sound</td><td>Volume up to 300%</td></tr>
+                <tr><td><code>captions</code></td><td>Subtitles</td><td>Subtitle language</td></tr>
+                <tr><td><code>captionSize</code></td><td>Subtitles</td><td>Subtitle text size</td></tr>
+                <tr><td><code>fit</code></td><td>Picture</td><td>Contain, cover or fill</td></tr>
+                <tr><td><code>brightness</code></td><td>Picture</td><td>Brightness</td></tr>
+                <tr><td><code>contrast</code></td><td>Picture</td><td>Contrast</td></tr>
+                <tr><td><code>saturate</code></td><td>Picture</td><td>Saturation</td></tr>
+                <tr><td><code>ambient</code></td><td>Picture</td><td>Glow around the video</td></tr>
+            </table></div>
+            <p>Items that do not apply are hidden. On small screens, screenshot, download, theater and the volume slider are hidden to save space. The smallest also hide volume, captions and picture in picture, and the playback buttons move to the middle of the video.</p>
+            <div class="example">
+                <div id="minimal-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#minimal-player', {
+    src: 'https://vjs.zencdn.net/v/oceans.mp4',
+    poster: 'https://vjs.zencdn.net/v/oceans.png',
+    controls: ['play', 'time', 'spacer', 'settings', 'fullscreen'],
+    settings: ['speed', 'loop'],
+    speeds: [0.5, 1, 2]
+});
+                </script>
+            </div>
+            </section>
+            <section id="extend" hidden>
+            <h2>8. Custom buttons, labels, icons and plugins</h2>
+            <p>A custom button needs an <code>id</code> that you also list in <code>controls</code>. <code>labels</code> translates any text, <code>icons</code> replaces any icon with your own SVG, and each plugin receives the player.</p>
+            <div class="example">
+                <div id="custom-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#custom-player', {
+    src: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
+    poster: 'https://media.w3.org/2010/05/sintel/poster.png',
+    controls: ['play', 'time', 'spacer', 'hello', 'fullscreen'],
+    buttons: [{ id: 'hello', label: 'Say hello', icon: '<i class="fa-solid fa-hand"></i>', onClick: player => player.toast('Hello') }],
+    labels: { play: 'تشغيل', pause: 'إيقاف', fullscreen: 'ملء الشاشة' },
+    icons: { play: '<i class="fa-solid fa-play"></i>' },
+    plugins: [player => player.on('play', () => player.toast('Enjoy'))]
+});
+                </script>
+            </div>
+            </section>
+            <section id="keys" hidden>
+            <h2>9. Shortcuts and gestures</h2>
+            <p>Shortcuts work while the player has focus.</p>
+            <div class="table"><table>
+                <tr><th>Key</th><th>Action name</th></tr>
+                <tr><td>Space, K</td><td><code>toggle</code></td></tr>
+                <tr><td>J, Left / L, Right</td><td><code>back</code> / <code>forward</code></td></tr>
+                <tr><td>Up / Down</td><td><code>volumeUp</code> / <code>volumeDown</code></td></tr>
+                <tr><td>M, F, T, I, C</td><td><code>mute</code>, <code>fullscreen</code>, <code>theater</code>, <code>pip</code>, <code>captions</code></td></tr>
+                <tr><td>N / P</td><td><code>next</code> / <code>prev</code></td></tr>
+                <tr><td>&gt; / &lt;</td><td><code>faster</code> / <code>slower</code></td></tr>
+                <tr><td>, / .</td><td><code>frameBack</code> / <code>frameForward</code></td></tr>
+                <tr><td>0 to 9</td><td>Jump to 0% to 90%</td></tr>
+            </table></div>
+            <p>Remap a key to an action name or your own function, or set it to <code>null</code> to turn it off.</p>
+            <div class="example">
+                <div id="keys-player"></div>
+                <script type="text/plain" data-show>
+new VPlayer('#keys-player', {
+    src: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
+    poster: 'https://media.w3.org/2010/05/sintel/poster.png',
+    shortcuts: { k: null, s: player => player.screenshot(), x: 'theater' }
+});
+                </script>
+            </div>
+            <div class="table"><table>
+                <tr><th>What happens</th><th>Touch</th><th>Mouse</th></tr>
+                <tr><td>Play or pause</td><td>The play button</td><td>Click</td></tr>
+                <tr><td>Show or hide controls</td><td>Tap</td><td>Move the mouse to show them</td></tr>
+                <tr><td>Skip back or forward</td><td>Double tap a side</td><td>Arrow keys</td></tr>
+                <tr><td>Fullscreen</td><td>Double tap the middle</td><td>Double click</td></tr>
+                <tr><td>Fast forward</td><td>Tap and hold</td><td>Click and hold</td></tr>
+                <tr><td>Menu</td><td>The settings button</td><td>Right click</td></tr>
+            </table></div>
+            <p>In fullscreen, Android phones and tablets turn the screen to match the video.</p>
+            </section>
+            <section id="options" hidden>
+            <h2>10. All options</h2>
+            <div class="table"><table>
+                <tr><th>Option</th><th>Default</th><th>What it does</th></tr>
+                <tr><td><code>src, type, title, poster</code></td><td><code>''</code></td><td>The video and its details</td></tr>
+                <tr><td><code>sources, tracks, chapters, markers, skips, playlist</code></td><td><code>[]</code></td><td>See the sections above</td></tr>
+                <tr><td><code>sprite</code></td><td><code>null</code></td><td>Thumbnail sheet for hover previews</td></tr>
+                <tr><td><code>preview</code></td><td><code>true</code></td><td>Builds hover previews from the video</td></tr>
+                <tr><td><code>autoplay, muted, loop</code></td><td><code>false</code></td><td>Browsers usually block autoplay with sound</td></tr>
+                <tr><td><code>volume</code></td><td><code>1</code></td><td>Starting volume until the viewer changes it</td></tr>
+                <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>Same as the video attribute</td></tr>
+                <tr><td><code>crossOrigin</code></td><td><code>null</code></td><td>Set <code>'anonymous'</code> for other domains</td></tr>
+                <tr><td><code>startTime</code></td><td><code>0</code></td><td>Start position in seconds. A <code>?t=</code> in the page link wins</td></tr>
+                <tr><td><code>ratio</code></td><td><code>'16 / 9'</code></td><td>Player shape</td></tr>
+                <tr><td><code>fit</code></td><td><code>'contain'</code></td><td><code>contain</code>, <code>cover</code> or <code>fill</code></td></tr>
+                <tr><td><code>seekStep</code></td><td><code>10</code></td><td>Seconds per skip</td></tr>
+                <tr><td><code>holdSpeed</code></td><td><code>2</code></td><td>Speed while holding</td></tr>
+                <tr><td><code>hideDelay</code></td><td><code>5000</code></td><td>Milliseconds before controls hide</td></tr>
+                <tr><td><code>speeds</code></td><td>0.25 to 2</td><td>Speed menu choices</td></tr>
+                <tr><td><code>resume</code></td><td><code>true</code></td><td>Saves the watch time for each player id and video, and continues from there</td></tr>
+                <tr><td><code>storageKey</code></td><td><code>'vplayer'</code></td><td>Name for saved volume, speed and positions</td></tr>
+                <tr><td><code>miniPlayer</code></td><td><code>false</code></td><td>Floats the video when scrolled away. Drag it to move it, or close it</td></tr>
+                <tr><td><code>ambient</code></td><td><code>false</code></td><td>Glow around the player</td></tr>
+                <tr><td><code>boost</code></td><td><code>false</code></td><td>Volume up to 300%. Needs CORS for other domains</td></tr>
+                <tr><td><code>contextMenu</code></td><td><code>true</code></td><td><code>false</code> keeps the browser menu on right click</td></tr>
+                <tr><td><code>watermark</code></td><td><code>null</code></td><td>Image link shown in the corner</td></tr>
+                <tr><td><code>watermarkSize</code></td><td><code>'10%'</code></td><td>Watermark width, any CSS size</td></tr>
+                <tr><td><code>Hls, hlsConfig</code></td><td><code>null, {}</code></td><td>Your hls.js class and its settings</td></tr>
+                <tr><td><code>theme, controls, settings, shortcuts, labels, icons, buttons, plugins</code></td><td></td><td>Customization</td></tr>
+            </table></div>
+
+            <p>Most options together, then a broken link to test the error and Retry.</p>
+            <div class="example">
+                <div class="demos"><div id="options-player"></div><div id="error-player"></div></div>
+                <script type="text/plain" data-show>
+new VPlayer('#options-player', {
+    src: 'https://vjs.zencdn.net/v/oceans.mp4',
+    poster: 'https://vjs.zencdn.net/v/oceans.png',
+    autoplay: true,
+    muted: true,
+    loop: true,
+    volume: 0.5,
+    preload: 'auto',
+    startTime: 5,
+    ratio: '4 / 3',
+    fit: 'cover',
+    seekStep: 5,
+    holdSpeed: 3,
+    hideDelay: 1000,
+    speeds: [0.5, 1, 3],
+    storageKey: 'options-demo',
+    miniPlayer: true,
+    preview: false,
+    contextMenu: false,
+    watermark: '../../vetrom.png',
+    watermarkSize: '8%'
+});
+
+new VPlayer('#error-player', { src: 'missing-video.mp4', ratio: '4 / 3' });
+                </script>
+            </div>
+            </section>
+            <section id="api" hidden>
+            <h2>11. Methods and events</h2>
+            <h3>Methods: playback</h3>
+            <div class="table"><table>
+                <tr><th>Method</th><th>What it does</th></tr>
+                <tr><td><code>play()</code></td><td>Plays</td></tr>
+                <tr><td><code>pause()</code></td><td>Pauses</td></tr>
+                <tr><td><code>toggle()</code></td><td>Switches between play and pause</td></tr>
+                <tr><td><code>seek(s)</code></td><td>Jumps to a time in seconds</td></tr>
+                <tr><td><code>seekBy(s)</code></td><td>Moves forward, or back with a negative number</td></tr>
+                <tr><td><code>duration()</code></td><td>Returns the length in seconds</td></tr>
+                <tr><td><code>setSpeed(x)</code></td><td>Sets the speed</td></tr>
+                <tr><td><code>stepSpeed(1 or -1)</code></td><td>Goes one speed up or down</td></tr>
+                <tr><td><code>next()</code></td><td>Plays the next video</td></tr>
+                <tr><td><code>prev()</code></td><td>Plays the previous video</td></tr>
+                <tr><td><code>load(index, play)</code></td><td>Loads a playlist item</td></tr>
+            </table></div>
+            <h3>Methods: sound and picture</h3>
+            <div class="table"><table>
+                <tr><th>Method</th><th>What it does</th></tr>
+                <tr><td><code>setVolume(0..1)</code></td><td>Sets the volume</td></tr>
+                <tr><td><code>mute()</code></td><td>Switches mute on or off</td></tr>
+                <tr><td><code>setBoost(x)</code></td><td>Boosts volume, from 1 to 3</td></tr>
+                <tr><td><code>setQuality(source)</code></td><td>Changes to another quality source</td></tr>
+                <tr><td><code>setCaptions(track)</code></td><td>Picks a subtitle track, or <code>null</code> for none</td></tr>
+                <tr><td><code>toggleCaptions()</code></td><td>Switches subtitles on or off</td></tr>
+                <tr><td><code>setFilter(name, percent)</code></td><td>Sets brightness, contrast or saturate</td></tr>
+                <tr><td><code>screenshot()</code></td><td>Saves the current frame</td></tr>
+                <tr><td><code>download()</code></td><td>Downloads the video</td></tr>
+            </table></div>
+            <h3>Methods: screen, menus and events</h3>
+            <div class="table"><table>
+                <tr><th>Method</th><th>What it does</th></tr>
+                <tr><td><code>fullscreen()</code></td><td>Switches fullscreen</td></tr>
+                <tr><td><code>theater()</code></td><td>Switches theater mode</td></tr>
+                <tr><td><code>pip()</code></td><td>Switches picture in picture</td></tr>
+                <tr><td><code>setMini(on)</code></td><td>Turns the mini player on or off</td></tr>
+                <tr><td><code>closeMini()</code></td><td>Pauses and closes the mini player</td></tr>
+                <tr><td><code>openMenu(kind)</code></td><td>Opens <code>'settings'</code> or <code>'playlist'</code></td></tr>
+                <tr><td><code>toast(text)</code></td><td>Shows a short message</td></tr>
+                <tr><td><code>setSleep(minutes)</code></td><td>Pauses after that many minutes, 0 turns it off</td></tr>
+                <tr><td><code>on(name, fn)</code></td><td>Listens for an event</td></tr>
+                <tr><td><code>off(name, fn)</code></td><td>Stops listening</td></tr>
+                <tr><td><code>destroy()</code></td><td>Removes the player</td></tr>
+            </table></div>
+            <h3>Events</h3>
+            <div class="table"><table>
+                <tr><th>Event</th><th>When it fires</th></tr>
+                <tr><td><code>ready</code></td><td>The player is set up</td></tr>
+                <tr><td><code>source</code></td><td>A video is loaded into the player</td></tr>
+                <tr><td><code>play</code></td><td>Playback is requested</td></tr>
+                <tr><td><code>pause</code></td><td>Playback pauses</td></tr>
+                <tr><td><code>ended</code></td><td>The video finishes</td></tr>
+                <tr><td><code>timeupdate</code></td><td>The current time changes</td></tr>
+                <tr><td><code>durationchange</code></td><td>The length changes</td></tr>
+                <tr><td><code>progress</code></td><td>More of the video downloads</td></tr>
+                <tr><td><code>loadedmetadata</code></td><td>Length and size are known</td></tr>
+                <tr><td><code>waiting</code></td><td>Playback stops to buffer</td></tr>
+                <tr><td><code>playing</code></td><td>Playback starts or resumes</td></tr>
+                <tr><td><code>canplay</code></td><td>Enough is loaded to start</td></tr>
+                <tr><td><code>seeked</code></td><td>A jump in time finishes</td></tr>
+                <tr><td><code>volumechange</code></td><td>Volume or mute changes</td></tr>
+                <tr><td><code>ratechange</code></td><td>The speed changes</td></tr>
+                <tr><td><code>error</code></td><td>The video element reports an error</td></tr>
+                <tr><td><code>fail</code></td><td>The error screen appears</td></tr>
+                <tr><td><code>captions</code></td><td>The subtitle track changes</td></tr>
+                <tr><td><code>skip</code></td><td>A skip button is used</td></tr>
+                <tr><td><code>theater</code></td><td>Theater mode changes</td></tr>
+            </table></div>
+            <div class="example">
+                <div id="api-player"></div>
+                <p id="api-buttons"></p>
+                <p><output id="api-log"></output></p>
+                <script type="text/plain" data-show>
+const apiPlayer = new VPlayer('#api-player', {
+    playlist: [
+        { src: 'https://media.w3.org/2010/05/sintel/trailer.mp4', poster: 'https://media.w3.org/2010/05/sintel/poster.png', title: 'Sintel', tracks: [{ src: '../v2/subs_en.vtt', label: 'English', srclang: 'en' }] },
+        { src: 'https://vjs.zencdn.net/v/oceans.mp4', poster: 'https://vjs.zencdn.net/v/oceans.png', title: 'Oceans' }
+    ]
+});
+const calls = {
+    play: [], pause: [], toggle: [], seek: [20], seekBy: [-5], setVolume: [0.3], mute: [], setSpeed: [1.5], next: [], prev: [], load: [1, true],
+    theater: [], fullscreen: [], pip: [], screenshot: [], download: [], toast: ['Hello'], setSleep: [1], setBoost: [2], setFilter: ['brightness', 140],
+    duration: [], stepSpeed: [1], setQuality: [{ label: 'Oceans', src: 'https://vjs.zencdn.net/v/oceans.mp4' }],
+    toggleCaptions: [], setCaptions: [null], openMenu: ['settings'], setMini: [true], closeMini: []
+};
+const addButton = (label, run) => {
+    const button = document.getElementById('api-buttons').appendChild(document.createElement('button'));
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', run);
+};
+Object.entries(calls).forEach(([name, args]) => addButton(`${name}(${args.map(arg => arg?.src ? 'source' : JSON.stringify(arg)).join(', ')})`, () => {
+    const result = apiPlayer[name](...args);
+    if (typeof result === 'number')
+        apiPlayer.toast(`${result.toFixed(1)}s`);
+}));
+const greet = () => apiPlayer.toast('Paused');
+addButton("on('pause')", () => apiPlayer.on('pause', greet));
+addButton("off('pause')", () => apiPlayer.off('pause', greet));
+addButton('Test error and retry', () => {
+    apiPlayer.fail();
+});
+addButton('destroy()', () => {
+    apiPlayer.destroy();
+    document.getElementById('api-buttons').textContent = '';
+});
+'ready source play pause ended timeupdate durationchange progress loadedmetadata waiting playing canplay seeked volumechange ratechange error fail captions skip theater'
+    .split(' ').forEach(name => {
+        const badge = document.getElementById('api-log').appendChild(document.createElement('span'));
+        badge.textContent = name;
+        let count = 0;
+        apiPlayer.on(name, () => {
+            badge.textContent = `${name} ${++count}`;
+            badge.className = 'fired';
+        });
+    });
+                </script>
+            </div>
+            </section>
+            <section id="build" hidden>
+            <h2>12. Player builder</h2>
+            <p>Pick what you are making, go through the steps and copy the code at the end. The preview updates as you type, changed options turn blue, and every step can be skipped.</p>
+            <div class="studio">
+                <ol id="steps"></ol>
+                <div class="work">
+                    <form id="builder" onsubmit="return false"></form>
+                    <div class="stage">
+                        <div id="builder-player"></div>
+                        <output id="builder-log"></output>
+                        <pre><code id="built"></code></pre>
+                    </div>
+                </div>
+                <div id="nav"></div>
+            </div>
+            </section>
+        </main>
+    </div>
+
+    <footer><strong>Vetrom Player V3</strong><br><i class="fa-regular fa-copyright"></i> 2026 Mahdi Yasser. Licensed under the MIT License.</footer>
+</div>
+<script>
+    const words = text => text.split(' ');
+    const field = (key, type, label, extra) => ({ key, type, label, extra });
+    const controlNames = words('prev back play forward next volume time spacer captions settings playlist screenshot download airplay pip theater fullscreen');
+    const settingNames = words('speed quality audio captions captionSize fit loop ab sleep brightness contrast saturate boost ambient stats');
+    const wide = ['src', 'title', 'poster', 'sprite.url', 'speeds', 'theme.panel', 'theme.font', 'watermark', 'icon', 'onClick', 'plugins', 'hlsConfig', 'Hls'];
+    const titles = { prev: 'Previous video', back: 'Rewind', play: 'Play / pause', forward: 'Fast forward', next: 'Next video', volume: 'Volume', time: 'Time', spacer: 'Gap (pushes the rest right)', captions: 'Subtitles', settings: 'Settings', playlist: 'Playlist', screenshot: 'Screenshot', download: 'Download', airplay: 'AirPlay', pip: 'Picture in picture', theater: 'Theater mode', fullscreen: 'Fullscreen', speed: 'Speed', quality: 'Quality', audio: 'Audio track', captionSize: 'Subtitle size', fit: 'Video fit', loop: 'Loop', ab: 'A-B repeat', sleep: 'Sleep timer', brightness: 'Brightness', contrast: 'Contrast', saturate: 'Saturation', boost: 'Volume boost', ambient: 'Ambient glow', stats: 'Video stats' };
+    const source = [field('label', 'text', 'Quality name', '720p'), field('src', 'text', 'Link', 'video-720.mp4'), field('type', 'text', 'Type', 'video/mp4')];
+    const track = [field('src', 'text', 'WebVTT file', 'en.vtt'), field('label', 'text', 'Name', 'English'), field('srclang', 'text', 'Language', 'en'), field('kind', 'select', 'Kind', ['captions']), field('default', 'bool', 'On by default', false)];
+    const link = [field('src', 'text', 'Video link', 'video.mp4'), field('type', 'text', 'Type', 'video/mp4')];
+    const details = [field('startTime', 'time', 'Start at', '0:00'), field('title', 'text', 'Title', 'My movie'), field('poster', 'text', 'Poster image', 'poster.jpg')];
+    const sources = field('sources', 'list', 'Quality sources', source);
+    const sheet = (key, label, hint) => ({ ...field(key, 'number', label, hint), when: data => data.sprite?.url });
+    const extras = [
+        field('tracks', 'list', 'Subtitles', track),
+        field('chapters', 'list', 'Chapters', [field('time', 'time', 'Time', '1:30'), field('title', 'text', 'Title', 'Intro')]),
+        field('markers', 'list', 'Markers', [field('time', 'time', 'Time', '2:00'), field('label', 'text', 'Label', 'Highlight'), field('color', 'color', 'Color', '#ffd54a')]),
+        field('skips', 'list', 'Skip buttons', [field('start', 'time', 'From', '0:05'), field('end', 'time', 'To', '1:20'), field('label', 'text', 'Button text', 'Skip intro')]),
+        field('sprite.url', 'text', 'Thumbnail sheet', 'thumbs.jpg'),
+        sheet('sprite.width', 'Thumbnail width', 160),
+        sheet('sprite.height', 'Thumbnail height', 90),
+        sheet('sprite.columns', 'Thumbnails per row', 10),
+        sheet('sprite.interval', 'Seconds between thumbnails', 5)
+    ];
+    const media = [...link, ...details, sources, ...extras];
+    const sample = name => `https://media.w3.org/2010/05/${name}`;
+    const sintel = { src: sample('sintel/trailer.mp4'), title: 'Sintel', poster: sample('sintel/poster.png') };
+    const oceans = { src: 'https://vjs.zencdn.net/v/oceans.mp4', title: 'Oceans', poster: 'https://vjs.zencdn.net/v/oceans.png' };
+    const kinds = {
+        single: {
+            name: 'One video',
+            icon: 'film',
+            help: 'A single video file.',
+            fields: [...link, ...details],
+            example: {
+                ...sintel,
+                tracks: [{ src: '../v2/subs_en.vtt', label: 'English', srclang: 'en', default: true }],
+                chapters: [{ time: '0', title: 'Opening' }, { time: '0:20', title: 'Journey' }],
+                markers: [{ time: '0:30', label: 'Highlight', color: '#22d3ee' }],
+                skips: [{ start: '2', end: '12', label: 'Skip intro' }]
+            }
+        },
+        quality: {
+            name: 'Several qualities',
+            icon: 'layer-group',
+            help: 'One video in more than one size.',
+            fields: [sources, ...details],
+            example: { title: oceans.title, poster: oceans.poster, sources: [{ label: '720p', src: oceans.src }, { label: '480p', src: oceans.src }] }
+        },
+        playlist: {
+            name: 'Playlist',
+            icon: 'list',
+            help: 'Videos that play one after another.',
+            fields: [field('playlist', 'list', 'Videos', media), field('autoNext', 'countdown', 'Seconds before next video, or false', 5)],
+            example: { playlist: [sintel, oceans], autoNext: '3' }
+        },
+        hls: {
+            name: 'HLS stream',
+            icon: 'tower-broadcast',
+            help: 'An .m3u8 link. The code loads hls.js for you.',
+            fields: [field('src', 'text', 'Stream link', 'stream.m3u8'), ...details],
+            example: { src: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', ambient: true, boost: true }
+        }
+    };
+    const step = (name, title, help, fields) => ({ name, title, help, fields });
+    const plan = () => [
+        step('Start', 'What are you making?', 'This decides which questions come next.', []),
+        step('Video', 'Add your video', kinds[kind].help, kinds[kind].fields),
+        ...kind === 'playlist' ? [] : [step('Extras', 'Add extras', 'Subtitles, chapters, skip buttons and hover thumbnails.', extras)],
+        step('Playback', 'How should it play?', 'The defaults suit most sites.', [
+            field('autoplay', 'bool', 'Autoplay', false),
+            field('muted', 'bool', 'Muted', false),
+            field('loop', 'bool', 'Loop', false),
+            field('resume', 'bool', 'Remember watch time', true),
+            field('preview', 'bool', 'Hover previews', true),
+            field('volume', 'number', 'Volume (0 to 1)', 1),
+            field('seekStep', 'number', 'Skip seconds', 10),
+            field('holdSpeed', 'number', 'Hold speed', 2),
+            field('speeds', 'numbers', 'Speed choices', '0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2'),
+            field('preload', 'select', 'Preload', ['auto', 'none']),
+            field('crossOrigin', 'select', 'Cross origin', ['anonymous', 'use-credentials']),
+            field('storageKey', 'text', 'Storage name', 'vplayer')
+        ]),
+        step('Look', 'Make it yours', 'Colors, shape and extras around the video.', [
+            field('theme.accent', 'color', 'Main color', '#7c5cff'),
+            field('theme.accent2', 'color', 'Second color', '#ff5ca8'),
+            field('theme.text', 'color', 'Text color', '#ffffff'),
+            field('theme.panel', 'text', 'Menu background', 'rgba(18,16,28,.82)'),
+            field('theme.radius', 'text', 'Corner radius', '16px'),
+            field('theme.font', 'text', 'Font', 'system-ui, sans-serif'),
+            field('theme.button', 'text', 'Button size', '38px'),
+            field('ratio', 'select', 'Shape', ['4 / 3', '21 / 9', '1 / 1', '9 / 16']),
+            field('fit', 'select', 'Video fit', ['cover', 'fill']),
+            field('watermark', 'text', 'Watermark image', 'logo.png'),
+            { ...field('watermarkSize', 'text', 'Watermark width', '10%'), when: data => data.watermark },
+            field('miniPlayer', 'bool', 'Mini player on scroll', false),
+            field('ambient', 'bool', 'Ambient glow', false),
+            field('boost', 'bool', 'Volume boost menu', false),
+            field('contextMenu', 'bool', 'Right click menu', true),
+            field('hideDelay', 'number', 'Hide controls after (ms)', 5000)
+        ]),
+        step('Controls', 'Choose the buttons', 'Tick what you want. The arrows change the order.', [field('controls', 'order', 'Control bar (top of the list is on the left)', controlNames), field('settings', 'order', 'Settings menu (top to bottom)', settingNames)]),
+        step('Advanced', 'For developers', 'Most people skip this step.', [
+            field('buttons', 'list', 'Custom buttons', [field('id', 'text', 'Id', 'hello'), field('label', 'text', 'Label', 'Say hello'), field('icon', 'text', 'Icon', '<i class="fa-solid fa-hand"></i>'), field('onClick', 'code', 'On click', "player => player.toast('Hi')")]),
+            field('shortcuts', 'map', 'Shortcuts', ['s', 'screenshot, null or a function']),
+            field('labels', 'map', 'Labels', ['play', 'Play']),
+            field('icons', 'map', 'Icons', ['play', 'SVG or text']),
+            field('plugins', 'code', 'Plugins, comma separated', "player => player.on('play', () => {})"),
+            field('Hls', 'code', 'Your hls.js class', 'Hls'),
+            field('hlsConfig', 'code', 'hls.js settings', '{ maxBufferLength: 30 }')
+        ]),
+        step('Code', 'Your player is ready', 'Name the element, then copy the code.', [field('id', 'text', 'Element id (watch time is saved under it)', 'player')])
+    ];
+    const make = (tag, parent, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
+    const press = (parent, text, run, { label, icon, end } = {}) => {
+        const button = make('button', parent, { type: 'button', textContent: text });
+        if (label)
+            button.title = label;
+        if (icon)
+            button[end ? 'append' : 'prepend'](Object.assign(document.createElement('i'), { className: `fa-solid fa-${icon}` }));
+        button.addEventListener('click', run);
+        return button;
+    };
+    const form = document.getElementById('builder');
+    const bar = document.getElementById('steps');
+    const built = document.getElementById('built');
+    const nav = document.getElementById('nav');
+    const stage = document.querySelector('.stage');
+    const log = document.getElementById('builder-log');
+    const host = document.getElementById('builder-player');
+    let state = {};
+    let kind = 'single';
+    let current = 0;
+    let gates = [];
+    let preview, timer, shown;
+    const raw = code => ({ code });
+    const seconds = text => /^[\d.:]+$/.test(text) ? text.split(':').reduce((total, part) => total * 60 + Number(part), 0) : undefined;
+    const quote = text => `'${JSON.stringify(text).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'").replace(/<\//g, '<\\/')}'`;
+    const print = (value, pad = '') => {
+        if (value?.code !== undefined)
+            return value.code;
+        if (typeof value === 'string')
+            return quote(value);
+        if (value === null || typeof value !== 'object')
+            return String(value);
+        const inner = pad + '    ';
+        if (Array.isArray(value))
+            return `[\n${value.map(item => inner + print(item, inner)).join(',\n')}\n${pad}]`;
+        return `{\n${Object.entries(value).map(([k, v]) => `${inner}${/^[A-Za-z_$][\w$]*$/.test(k) ? k : quote(k)}: ${print(v, inner)}`).join(',\n')}\n${pad}}`;
+    };
+    const revive = value => {
+        if (value?.code !== undefined)
+            return new Function(`return (${value.code})`)();
+        if (Array.isArray(value))
+            return value.map(revive);
+        return value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, revive(v)])) : value;
+    };
+    const locate = (target, key) => {
+        const path = key.split('.');
+        const last = path.pop();
+        return [path.reduce((node, part) => node[part] ||= {}, target), last];
+    };
+    const convert = ({ key, type, extra }, value) => {
+        if (value === undefined || value === '')
+            return;
+        if (type === 'number')
+            return Number(value);
+        if (type === 'time')
+            return seconds(value);
+        if (type === 'countdown')
+            return value === 'false' ? false : seconds(value);
+        if (type === 'numbers') {
+            const list = value.split(',').map(Number).filter(n => n > 0);
+            return list.length ? list : undefined;
+        }
+        if (type === 'code')
+            return raw(key === 'plugins' ? `[${value}]` : value);
+        if (type === 'list') {
+            const items = value.map(item => compile(extra, item)).filter(item => Object.keys(item).length);
+            return items.length ? items : undefined;
+        }
+        if (type === 'map') {
+            const pairs = value.filter(([name]) => name).map(([name, text = '']) => [name, text === 'null' ? null : text.includes('=>') ? raw(text) : text]);
+            return pairs.length ? Object.fromEntries(pairs) : undefined;
+        }
+        return value;
+    };
+    const compile = (fields, data) => {
+        const result = {};
+        fields.forEach(spec => {
+            const [from, name] = locate(structuredClone(data), spec.key);
+            const value = convert(spec, from[name]);
+            if (value === undefined)
+                return;
+            const [to, last] = locate(result, spec.key);
+            to[last] = value;
+        });
+        if (result.sprite?.url)
+            result.sprite = { width: 160, height: 90, columns: 10, interval: 5, ...result.sprite };
+        else
+            delete result.sprite;
+        return result;
+    };
+    const collect = () => {
+        const options = compile(plan().flatMap(item => item.fields), state);
+        const added = (options.buttons || []).map(button => button.id).filter(Boolean);
+        if (added.length) {
+            const controls = [...(options.controls || controlNames)];
+            controls.splice(-1, 0, ...added.filter(id => !controls.includes(id)));
+            options.controls = controls;
+        }
+        return options;
+    };
+    const run = options => {
+        preview?.destroy();
+        preview = null;
+        host.textContent = log.textContent = '';
+        try {
+            preview = new VPlayer(host, revive(options));
+        }
+        catch (error) {
+            log.textContent = error.message;
+        }
+    };
+    const update = () => {
+        const { id = 'player', ...options } = collect();
+        const name = id.replace(/[^\w-]/g, '').replace(/^[\d-]+/, '') || 'player';
+        const empty = !options.src && !options.sources && !options.playlist;
+        const code = print(empty ? { src: 'video.mp4', ...options } : options);
+        const hls = /\.m3u8|mpegURL/i.test(code) ? '<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"><\/script>\n' : '';
+        built.textContent = `<script src="https://api.mahdiyasser.com/player/v3/player.js"><\/script>\n${hls}<div id="${name}"></div>\n<script>\nnew VPlayer('#${name}', ${code});\n<\/script>`;
+        gates.forEach(([box, when, data]) => box.hidden = !when(data));
+        const next = JSON.stringify(options);
+        if (next === shown)
+            return;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            shown = next;
+            run(empty ? { ...options, src: sintel.src, poster: options.poster || sintel.poster } : options);
+        }, 600);
+    };
+    const draw = (parent, spec, data) => {
+        const { key, type, label, extra } = spec;
+        const [target, name] = locate(data, key);
+        const nested = ['list', 'map', 'order'].includes(type);
+        const listed = type === 'list' || type === 'map';
+        const box = make(nested ? 'div' : 'label', parent, { className: `field ${listed ? 'list' : type}${wide.includes(key) ? ' wide' : ''}`, title: key });
+        const head = listed ? make('div', box, { className: 'head' }) : box;
+        make('span', head, { textContent: label });
+        const body = nested ? make('div', box) : box;
+        if (spec.when) {
+            box.hidden = !spec.when(data);
+            gates.push([box, spec.when, data]);
+        }
+        const save = value => {
+            if (value === undefined || value === '')
+                delete target[name];
+            else
+                target[name] = value;
+            box.classList.toggle('changed', name in target);
+            update();
+        };
+        box.classList.toggle('changed', name in target);
+        if (listed) {
+            const redraw = () => {
+                body.textContent = '';
+                (target[name] || []).forEach((item, index) => {
+                    const card = make('div', body, { className: 'item' });
+                    const top = make('div', card, { className: 'head' });
+                    make('strong', top, { textContent: `Item ${index + 1}` });
+                    press(top, '', () => {
+                        target[name].splice(index, 1);
+                        save(target[name].length ? target[name] : undefined);
+                        redraw();
+                    }, { label: 'Remove', icon: 'trash' });
+                    const inner = make('div', card, { className: 'fields' });
+                    if (type === 'list')
+                        extra.forEach(child => draw(inner, child, item));
+                    else
+                        extra.forEach((hint, part) => {
+                            const input = make('input', make('label', inner, { className: part ? 'field' : 'field key' }), { placeholder: hint, value: item[part] || '' });
+                            input.addEventListener('input', () => {
+                                item[part] = input.value.trim();
+                                update();
+                            });
+                        });
+                });
+            };
+            press(head, 'Add', () => {
+                save([...(target[name] || []), type === 'list' ? {} : []]);
+                redraw();
+            }, { icon: 'plus' });
+            redraw();
+        }
+        else if (type === 'order') {
+            const redraw = () => {
+                body.textContent = '';
+                const used = target[name] || extra;
+                const change = list => {
+                    save(list.join() === extra.join() ? undefined : list);
+                    redraw();
+                };
+                [...used, ...extra.filter(value => !used.includes(value))].forEach(value => {
+                    const index = used.indexOf(value);
+                    const title = titles[value] || value;
+                    const row = make('label', body, { className: 'row' });
+                    const input = make('input', row, { type: 'checkbox', checked: index >= 0 });
+                    input.addEventListener('change', () => change(input.checked ? [...used, value] : used.filter(other => other !== value)));
+                    make('span', row, { textContent: title });
+                    [['up', -1], ['down', 1]].forEach(([way, offset]) => press(row, '', () => {
+                        const list = [...used];
+                        [list[index], list[index + offset]] = [list[index + offset], value];
+                        change(list);
+                    }, { label: `Move ${title} ${way}`, icon: `arrow-${way}` }).disabled = index < 0 || !used[index + offset]);
+                });
+            };
+            redraw();
+        }
+        else if (type === 'select') {
+            const select = make('select', box);
+            ['', ...extra].forEach(value => select.add(new Option(value || 'Default', value)));
+            select.value = target[name] || '';
+            select.addEventListener('change', () => save(select.value));
+        }
+        else if (type === 'bool') {
+            const input = make('input', box, { type: 'checkbox', checked: target[name] ?? extra });
+            input.addEventListener('change', () => save(input.checked === extra ? undefined : input.checked));
+        }
+        else {
+            const input = make(type === 'code' && key !== 'Hls' ? 'textarea' : 'input', box, type === 'color' ? { type, value: target[name] || extra } : { placeholder: extra, value: target[name] ?? '' });
+            input.addEventListener('input', () => save(input.value.trim()));
+        }
+    };
+    const go = index => {
+        current = index;
+        render();
+        bar.parentElement.scrollIntoView();
+    };
+    const render = () => {
+        const steps = plan();
+        const { title, help, fields } = steps[current];
+        gates = [];
+        form.textContent = bar.textContent = nav.textContent = '';
+        form.scrollTop = 0;
+        steps.forEach((item, index) => {
+            const done = index < current;
+            const button = press(make('li', bar), item.name, () => go(index), done ? { icon: 'check' } : {});
+            if (!done)
+                button.prepend(Object.assign(document.createElement('span'), { textContent: index + 1 }));
+            if (index === current)
+                button.setAttribute('aria-current', 'step');
+        });
+        make('h3', form, { textContent: title });
+        make('p', form, { textContent: help });
+        if (!current) {
+            const grid = make('div', form, { className: 'choices' });
+            Object.entries(kinds).forEach(([key, choice]) => {
+                const button = press(grid, choice.name, () => {
+                    kind = key;
+                    go(1);
+                }, { icon: choice.icon });
+                button.className = 'choice';
+                button.setAttribute('aria-pressed', key === kind);
+                make('small', button, { textContent: choice.help });
+            });
+        }
+        if (current === 1)
+            press(form, 'Fill with an example', () => {
+                state = structuredClone(kinds[kind].example);
+                render();
+            }, { icon: 'wand-magic-sparkles' });
+        const grid = make('div', form, { className: 'fields' });
+        fields.forEach(spec => draw(grid, spec, state));
+        const last = current === steps.length - 1;
+        if (current)
+            press(nav, 'Back', () => go(current - 1), { icon: 'chevron-left' });
+        if (last)
+            press(nav, 'Start over', () => {
+                state = {};
+                go(0);
+            }, { icon: 'rotate-left' });
+        else if (current)
+            press(nav, `Next: ${steps[current + 1].name}`, () => go(current + 1), { icon: 'chevron-right', end: true }).className = 'primary';
+        stage.hidden = nav.hidden = !current;
+        stage.parentElement.classList.toggle('end', last);
+        built.parentElement.hidden = !last;
+        update();
+    };
+    render();
+    document.querySelectorAll('script[data-show]').forEach(script => {
+        const pre = document.createElement('pre');
+        pre.appendChild(document.createElement('code')).textContent = script.textContent.trim();
+        script.after(pre);
+    });
+    document.querySelectorAll('pre').forEach(pre => {
+        const code = pre.firstElementChild;
+        const button = pre.appendChild(document.createElement('button'));
+        button.type = 'button';
+        button.textContent = 'Copy';
+        button.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(code.textContent);
+            button.textContent = 'Copied';
+            setTimeout(() => button.textContent = 'Copy', 1500);
+        });
+    });
+    const sections = [...document.querySelectorAll('main > section')];
+    const show = () => {
+        const current = sections.find(section => section.id === location.hash.slice(1)) || sections[0];
+        sections.forEach(section => section.hidden = section !== current);
+        document.querySelectorAll('main > section[hidden] video').forEach(video => video.pause());
+        document.querySelectorAll('.toc a').forEach(link => link.toggleAttribute('aria-current', link.hash === `#${current.id}`));
+        current.querySelectorAll('script[data-show]').forEach(script => {
+            script.removeAttribute('data-show');
+            make('script', document.body, { textContent: script.textContent });
+        });
+        scrollTo(0, 0);
+    };
+    addEventListener('hashchange', show);
+    show();
+</script>
+</body>
+</html>
